@@ -141,5 +141,15 @@ class StudentContract241250093(unittest.TestCase):
                 self.assertEqual(one['job_id'], two['job_id'])
             self.assertEqual(len(store.keys), 1)
             store.pool.shutdown()
-
+class StudentE11E12A241250107(unittest.TestCase):
+    def test_execute_rejects_output_exists(self):
+        from pathlib import Path
+        import tempfile
+        from labs.e11e12.pipeline import execute, Failure
+        with tempfile.TemporaryDirectory() as directory:
+            out = Path(directory) / 'exists'
+            out.mkdir()
+            (out / 'dummy.txt').write_text('x')
+            with self.assertRaisesRegex(Failure, 'Use a fresh output directory'):
+                execute({}, out)
 if __name__=='__main__':unittest.main()
