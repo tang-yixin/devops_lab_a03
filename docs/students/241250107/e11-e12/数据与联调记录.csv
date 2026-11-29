@@ -1,0 +1,5 @@
+实验,数据来源,仓库,base_commit,target_commit,job_id,trace_id,报告路径,补丁路径,结果
+E11-A,固定样例,integration-sample,2d8c5a2f8f04954938550d06fa6066915b69d3d0,486a5a1b5d5301814d9e360806be4ac30511228c,job-4ad75d9edea747f2a04753e9b08a713a,trace-10453d883cf94fc3a64b13f4207aa7b7,work/e11-a-01/incremental-check.json,,SUCCEEDED
+E11-B,固定样例,integration-sample,2d8c5a2f8f04954938550d06fa6066915b69d3d0,486a5a1b5d5301814d9e360806be4ac30511228c,job-979daa92fbad468bbacc0b55f73f6979,trace-4519f1b472d44112a01832d20698e66e,work/e11-b-01/validation/validation.json,work/e11-b-01/candidate.patch,SUCCEEDED
+E12固定样例,固定样例,integration-sample,2d8c5a2f8f04954938550d06fa6066915b69d3d0,486a5a1b5d5301814d9e360806be4ac30511228c,job-6aa90f6e8f3e49b8b0eef7932df23508,trace-3d51c4db1fda4461917ebc66435d3c29,work/e12-01/result.json,work/e12-01/candidate.patch,SUCCEEDED
+E12真实项目,真实项目,real-project,e3a1eda0965e545d96467d275bccaf78c890fcac,f443489d753d1e139e239f988a7f1cb1ee88bb56,job-87e61371b341422581d69d701ed7224a,trace-20574439325c4454b49fdcfd9f745eeb,work/e12-real-01/result.json,work/e12-real-01/candidate.patch,SUCCEEDED
