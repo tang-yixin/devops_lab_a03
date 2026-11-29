@@ -390,5 +390,15 @@ class StudentE10A241250093(unittest.TestCase):
                 self.assertEqual(set(inc['refreshed']), {'main.o','helper.o'}, repeat)
                 self.assertEqual(inc['added'], [], repeat)
                 self.assertEqual(inc['resolved'], [], repeat)
-
+class StudentE10A241250107(unittest.TestCase):
+    def test_combined_include_and_declaration(self):
+        with tempfile.TemporaryDirectory() as directory:
+            p=Path(directory)/'sample'; fixture(p); old=scan(p)
+            (p/'main.c').write_text('#include "extra.h"\n'+(p/'main.c').read_text())
+            f=p/'Makefile'; f.write_text(f.read_text().replace('main.c unused.h','main.c unused.h extra.h'))
+            commit(p,'student: combined include and declaration')
+            r=scan(p,old)
+            self.assertEqual(set(r['refreshed']),{'main.o','helper.o'})
+            self.assertEqual(r['added'],[])
+            self.assertEqual(r['findings'],old['findings'])
 if __name__=='__main__':unittest.main()
