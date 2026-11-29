@@ -37,6 +37,6 @@
 - E10：`lab_python "$OUT"`（`work/e10-A-manual.NDCPmi`）→ 六个 `*_FIVE_REPEATS_PASS` → `DYNAMIC_CROSSCHECK_AND_MATRIX_PASS` → `MATRIX_PASS {'unchanged':5,'body':5,'include':5,'declaration':5,'flags':5,'header':5}` → 性能汇总写入 `matrix/performance-summary.csv`；自主场景 → `SELF_CFLAGS_DMODE_FIVE_REPEATS_PASS`；最终 BuildChecker `status=SUCCEEDED`、`elapsed_ms=282`、findings 只余 RD。
 - 测试：e8e10 套件 24 → 26 `OK`（`work/unit-tests-before-20261129-214408.log`/`work/unit-tests-20261129-214408.log`）；e11e12 契约套件 16 → 18 `OK`（`work/e11e12-tests-before-20261129-214610.log`/`work/e11e12-tests-20261129-214610.log`）。
 - E11-A/B、E12、真实项目：四个 run 均 `SUCCEEDED`（job `job-97afd6b5…`/`job-7b094047…`/`job-e6a03d6d…`/`job-aa9de5a3…`），自主任务两条（对调/同提交、两级 STALE）与 API 五条契约全部实测，证据在 `work/e11-a-0*/`、`work/e11-b-0*/`、`work/e12-0*/`、`work/e12-real-01/`、`work/api-client/`。
-- CI 侧（提交后自动）：三个门禁，run ID 与结论按下文 PR 记录填写。
+- CI 侧（提交后自动）：E10 的三条 `pull_request` run（46269409601 / 46269409640 / 46269409693）与 E11-E12 的三条（46269430285 / 46269430262 / 46269430208）均 success，详见个人报告里的 PR 记录；artifact 已下载到 `work/ci-e8e10/` 与 `work/ci-e11e12/`。
 
 未调用模型时写明未调用；记录参考实现和自己的贡献边界：本阶段**调用了** AI 编码代理来执行手册命令、起草测试与报告初稿；参考实现（`lab.py`、`pipeline.py`、`server.py`、`prepare.py`、`run_e11e12.py`、课程样例与组长/同学已合并的测试与报告）是课程与同学既有产出，不是我的；我的贡献边界是：OUT 里的实跑证据（四类 OUT + API 记录）、两个分配方向的自有测试（断言与预期本人确认）、报告与 CSV 中的真实数字、以及服务器重装后的环境恢复过程记录。
