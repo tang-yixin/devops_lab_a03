@@ -12,3 +12,15 @@ B（E9）：选 `CFLAGS` 从 `-O0` 改为 `-O1`。理由是 `-O1` 在白名单�
 验证命令与实际证据：在 `student/241250106/e8-e10` 分支、`course-e8e10:241250106` 镜像内执行
 `docker run --rm --network none --user "$(id -u):$(id -g)" -e HOME=/tmp -v "$PWD:/course" -w /course "course-e8e10:241250106" python3 -m unittest discover -s labs/e8e10 -p test_profile.py -v`。
 加用例前 `Ran 15 tests ... OK`（`work/unit-tests-before-20261115-190344.log`），加完后 `Ran 17 tests ... OK`（`work/unit-tests-20261115-190353.log`），退出码均 0；两条新用例首次运行即通过。实际值：E8 用例 `key` 不等、`directives` 里 `extra.h` 消失、`reused=[]`、`refreshed=['main.o','helper.o']`、`findings` 与旧值逐字段相同、`added=[]`、`resolved=[]`；E9 用例 `key.flags` `-O0`→`-O1`、`reused=[]`、`refreshed=['main.o','helper.o']`、`findings` 不变、`added=[]`、`resolved=[]`、`-O7` 抛 `ValueError('UNSUPPORTED_FLAGS')`。
+﻿
+---
+
+## E10 续：自主场景选型（2026-11-29）
+
+背景与约束：E10 要求每人**先写预期再跑**一个自主场景（手册步骤 14），方向不能与组内他人撞。已占：093=删除一个未被任何源文件包含的头文件；107=include 与声明同步新增（组合场景）；组长=链式第 3 个头（新增头经既有头间接包含）；我自己 E9 已占 `-O0→-O1`。手册给 106 的建议是"编译配置变化（在白名单内换 flags）"。约束：白名单只有三个精确值 `-O0`、`-O1`、`-O0 -DMODE=1`（`lab.py:50`），场景必须能在不改 `lab.py` 的前提下重复 5 次并给出自己的统计。
+
+选择与替代方案：选 `CFLAGS` 从 `-O1`（矩阵走到 flags 场景后的状态）改为 **`-O0 -DMODE=1`**——它是白名单里唯一还没被用到的值，而且只动 `key.flags` 一个成员，`directives`/`recipes` 都不动。预期因此可写成强命题：key 变 → 两目标保守刷新；`-DMODE=1` 不改变任何 `#include` 关系 → `actual/declared/findings` 与上一场景逐字段相同、`added/resolved` 为空；无复用 → 增量耗时约等于全量。替代方案否掉的原因：(a) 改 Makefile 配方行字节——那是 `recipes` 成员，与 E9 的 `flags` 边界不同，但会同时改变 make 行为，叙事混；(b) 新建一个从未被包含的 `.h`——与 093 的"删除未被包含头"互为镜像，属撞方向；(c) 改 `unused.h` 内容——它是 RD 的依赖，改内容会牵扯声明图，测不出"配置"这一维；(d) 用白名单外的值（如 `-O2`）做主场景——直接 `UNSUPPORTED_FLAGS`，跑不出一致性矩阵，只能当反例。另外每个用例都带一条**反例断言**：`-O2`/`-O0 -DMODE=2`/`-O1 -DMODE=1`/`-DMODE=1` 必须抛 `UNSUPPORTED_FLAGS`，说明白名单是精确串匹配而不是前缀或包含匹配。
+
+代价与覆盖范围：只动 flags 意味着这条用例对"哪些目标真的需要重编"没有信息量——`scan()` 的失效是 key 级，刷新即全部目标，所以本场景在真实仓库里会浪费一次全量分析；这正好与矩阵里 include/flags/header 三类的"比值≈1"互相印证。覆盖不到：`-O0 -DMODE=1` 改变宏后条件编译引起 include 变化的情形（本样例没有条件编译）、多目标共享同一 key 的情形。
+
+验证命令与实际证据：`lab_python "$OUT"`（OUT=`work/e10-A-manual.NDCPmi`）→ `SELF_CFLAGS_DMODE_FIVE_REPEATS_PASS`（5 次 `equal=True`，`reused=[]`，`refreshed=['main.o','helper.o']`，`flags='-O0 -DMODE=1'`，三集合与 header 场景相同，`added=[]/resolved=[]`），自有统计 `matrix/performance-self.csv`：增量中位 0.012858 s / 全量 0.012440 s，比值 **0.967**（<1，照实保留）；矩阵 `matrix/gate.json` = `{"track":"A","passed":true,"rows":30}`。测试侧：`StudentE10A241250106` 两个用例（含对照组：什么都不改时两目标复用），套件 24 → 26 tests OK（`work/unit-tests-before-20261129-214408.log`、`work/unit-tests-20261129-214408.log`）。

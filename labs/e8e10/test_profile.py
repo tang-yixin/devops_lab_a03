@@ -401,4 +401,54 @@ class StudentE10A241250107(unittest.TestCase):
             self.assertEqual(set(r['refreshed']),{'main.o','helper.o'})
             self.assertEqual(r['added'],[])
             self.assertEqual(r['findings'],old['findings'])
+class StudentE10A241250106(unittest.TestCase):
+    # E10 自主场景（241250106）：白名单内的编译配置值变化 -O0 -> "-O0 -DMODE=1"。
+    # 独立预期（运行前写定；实测见 work/e10-A-manual.NDCPmi/matrix/performance-self.csv）：
+    #  1) key.flags 存白名单精确字符串，"-O0 -DMODE=1" 合法且与 "-O0" 不同 => key 必变，
+    #     两个对象目标全部保守刷新（reused=[]），而不是只刷新"受影响的那条边"；
+    #  2) 只改 CFLAGS：directives 与 recipes 不变，gcc -MM 的 include 图、Makefile 声明文本
+    #     也都没动，所以 actual/declared/findings 与旧图完全一致，added/resolved 为空；
+    #  3) 五次重复里增量与同状态全量 scan 在 actual/declared/findings 三集合上一致；
+    #  4) 对照组：什么都不改时同一历史图被完整复用，证明刷新来自 flags 而不是噪声；
+    #  5) 白名单是精确串匹配：-O2、"-O0 -DMODE=2"、"-O1 -DMODE=1"、"-DMODE=1" 都抛
+    #     UNSUPPORTED_FLAGS —— -DMODE=1 只有与 -O0 精确组合时才被接受。
+    #  与 093 的"删未被包含的头"、107 的"include 与声明同步新增"、组长的"链式第 3 头"都不撞：
+    #  本场景只动 key 的 flags 成员，directives 与 recipes 保持不变。
+    def test_cflags_whitelisted_value_change_refreshes_without_new_findings(self):
+        with tempfile.TemporaryDirectory() as directory:
+            p = Path(directory)/'sample'
+            fixture(p); old = scan(p)
+            self.assertEqual(old['key']['flags'], '-O0')
+            control = scan(p, old)
+            self.assertEqual(control['reused'], ['main.o','helper.o'])
+            self.assertEqual(control['refreshed'], [])
+            f = p/'Makefile'
+            f.write_text(f.read_text().replace('CFLAGS = -O0','CFLAGS = -O0 -DMODE=1'))
+            commit(p, 'student: cflags whitelist value change')
+            for repeat in range(5):
+                inc = scan(p, old); full = scan(p)
+                self.assertEqual(inc['key']['flags'], '-O0 -DMODE=1', repeat)
+                self.assertNotEqual(inc['key'], old['key'], repeat)
+                self.assertEqual(inc['reused'], [], repeat)
+                self.assertEqual(set(inc['refreshed']), {'main.o','helper.o'}, repeat)
+                self.assertEqual(inc['actual'], old['actual'], repeat)
+                self.assertEqual(inc['declared'], old['declared'], repeat)
+                self.assertEqual(inc['findings'], old['findings'], repeat)
+                self.assertEqual(inc['added'], [], repeat)
+                self.assertEqual(inc['resolved'], [], repeat)
+                self.assertEqual((inc['actual'], inc['declared'], inc['findings']),
+                                 (full['actual'], full['declared'], full['findings']), repeat)
+
+    def test_flags_whitelist_is_exact_string_match(self):
+        with tempfile.TemporaryDirectory() as directory:
+            p = Path(directory)/'sample'
+            fixture(p)
+            f = p/'Makefile'
+            original = f.read_text()
+            for bad in ['-O2','-O0 -DMODE=2','-O1 -DMODE=1','-DMODE=1']:
+                f.write_text(original.replace('CFLAGS = -O0','CFLAGS = '+bad))
+                with self.assertRaisesRegex(ValueError,'UNSUPPORTED_FLAGS'):
+                    scan(p)
+            f.write_text(original.replace('CFLAGS = -O0','CFLAGS = -O0 -DMODE=1'))
+            self.assertEqual(scan(p)['key']['flags'], '-O0 -DMODE=1')
 if __name__=='__main__':unittest.main()
