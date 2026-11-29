@@ -152,4 +152,44 @@ class StudentE11E12A241250107(unittest.TestCase):
             (out / 'dummy.txt').write_text('x')
             with self.assertRaisesRegex(Failure, 'Use a fresh output directory'):
                 execute({}, out)
+class StudentE11E12A241250106(unittest.TestCase):
+    # E11-E12 自有契约测试（241250106 方向）：check_envelope 的 kind=None 语义。
+    # 独立预期（运行前写定；实测见 work/api-client/ 与 work/e12-01/）：
+    #  1) kind=None 时只校验 schema_version / commit / status 三维，kind 字段写错、
+    #     缺失或为 None 都必须放行 —— 这正是 pipeline.execute 第 145 行"消费已按哈希
+    #     取回的本轮报告"的调用方式：种类已由产物清单确定，不再重复比对；
+    #  2) kind=None 不是"什么都过"：三个维度各自被拒，错误码分别是
+    #     SCHEMA_MISMATCH / STALE_REPORT / UPSTREAM_FAILED，证明放宽的只有类型维度；
+    #  3) 一旦显式给出 kind，错误 kind 立刻被 ARTIFACT_TYPE_MISMATCH 拒绝（对照组），
+    #     所以 E11-B 消费固定 MD 时仍能挡住"拿增量报告顶替 fixed-md"的错配。
+    def envelope(self, **over):
+        base = {'schema_version':'e11e12-1','kind':'draft','commit':'a'*40,'status':'SUCCEEDED'}
+        base.update(over)
+        return base
+
+    def test_kind_none_checks_only_schema_commit_status(self):
+        self.assertIsNone(pipeline.check_envelope(self.envelope(), 'a'*40))
+        self.assertIsNone(pipeline.check_envelope(self.envelope(kind='incremental-check'), 'a'*40))
+        self.assertIsNone(pipeline.check_envelope(self.envelope(kind=None), 'a'*40))
+        missing = self.envelope(); del missing['kind']
+        self.assertIsNone(pipeline.check_envelope(missing, 'a'*40))
+        cases = [
+            (self.envelope(schema_version='e8e10-1'), 'SCHEMA_MISMATCH'),
+            (self.envelope(commit='b'*40), 'STALE_REPORT'),
+            (self.envelope(status='FAILED'), 'UPSTREAM_FAILED'),
+        ]
+        for report, code in cases:
+            with self.assertRaises(pipeline.Failure) as ctx:
+                pipeline.check_envelope(report, 'a'*40)
+            self.assertEqual(ctx.exception.code, code)
+
+    def test_explicit_kind_disables_the_relaxation(self):
+        self.assertIsNone(pipeline.check_envelope(self.envelope(), 'a'*40, 'draft'))
+        with self.assertRaises(pipeline.Failure) as ctx:
+            pipeline.check_envelope(self.envelope(kind='incremental-check'), 'a'*40, 'fixed-md')
+        self.assertEqual(ctx.exception.code, 'ARTIFACT_TYPE_MISMATCH')
+        missing = self.envelope(); del missing['kind']
+        with self.assertRaises(pipeline.Failure) as ctx:
+            pipeline.check_envelope(missing, 'a'*40, 'fixed-md')
+        self.assertEqual(ctx.exception.code, 'ARTIFACT_TYPE_MISMATCH')
 if __name__=='__main__':unittest.main()
