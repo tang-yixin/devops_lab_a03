@@ -23,7 +23,7 @@ jobs:
       - name: Compose and source scan
         run: |
           set -euo pipefail
-          E14_ROOT="$PWD" E14_IMAGE=course-e11e12:999999999 docker compose -f labs/e13e14/compose.yaml config --quiet
+          E14_ROOT="$PWD" E14_IMAGE=course-e11e12:999999999 docker compose -f labs/e13e14/compose.yaml -f labs/e13e14/compose.ci.yaml config --quiet
           python3 scripts/secret_scan.py . --history
 
   four-services:
@@ -49,15 +49,15 @@ jobs:
         run: |
           set -euo pipefail
           export E14_ROOT="$PWD" E14_IMAGE=course-e11e12:999999999
-          docker compose -f labs/e13e14/compose.yaml -p e14-ci up -d --wait
+          docker compose -f labs/e13e14/compose.yaml -f labs/e13e14/compose.ci.yaml -p e14-ci up -d --wait
           python3 labs/e13e14/orchestrate.py --request data/integration-sample/e12.json --out work/ci-e14
           python3 labs/e13e14/scan_runtime_logs.py work/ci-e14
-          docker compose -f labs/e13e14/compose.yaml -p e14-ci logs --no-color > work/ci-e14-services.log
+          docker compose -f labs/e13e14/compose.yaml -f labs/e13e14/compose.ci.yaml -p e14-ci logs --no-color > work/ci-e14-services.log
           python3 labs/e13e14/scan_runtime_logs.py work/ci-e14-services.log
       - name: Stop only this Compose project
         if: always()
         run: |
-          E14_ROOT="$PWD" E14_IMAGE=course-e11e12:999999999 docker compose -f labs/e13e14/compose.yaml -p e14-ci down
+          E14_ROOT="$PWD" E14_IMAGE=course-e11e12:999999999 docker compose -f labs/e13e14/compose.yaml -f labs/e13e14/compose.ci.yaml -p e14-ci down
       - name: Preserve evidence
         if: always()
         uses: actions/upload-artifact@v7.0.2

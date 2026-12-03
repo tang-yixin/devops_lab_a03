@@ -1,0 +1,27 @@
+# CI-only override for GitHub Actions runners.
+# The runner user (uid 1001) owns the workspace while the services run as
+# root (user: "0:0"), so git inside the containers refuses the mounted
+# snapshots with "detected dubious ownership". These env vars add a
+# container-local git safe.directory exception; the course compose file
+# itself stays byte-identical to the teacher package.
+services:
+  buildchecker:
+    environment:
+      GIT_CONFIG_COUNT: "1"
+      GIT_CONFIG_KEY_0: safe.directory
+      GIT_CONFIG_VALUE_0: "*"
+  echecker:
+    environment:
+      GIT_CONFIG_COUNT: "1"
+      GIT_CONFIG_KEY_0: safe.directory
+      GIT_CONFIG_VALUE_0: "*"
+  draft:
+    environment:
+      GIT_CONFIG_COUNT: "1"
+      GIT_CONFIG_KEY_0: safe.directory
+      GIT_CONFIG_VALUE_0: "*"
+  mdfixer:
+    environment:
+      GIT_CONFIG_COUNT: "1"
+      GIT_CONFIG_KEY_0: safe.directory
+      GIT_CONFIG_VALUE_0: "*"
