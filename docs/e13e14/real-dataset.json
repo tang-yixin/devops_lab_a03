@@ -1,0 +1,27 @@
+{
+  "source": "group-maintained real C/Make project (Minicalc; original repo 'Minicalc-DevOps-Test', copied to server via git bundle)",
+  "repo_kind": "real project with authentic commit history (3 original commits + 1 course-integration commit)",
+  "base_commit": "e3a1eda0965e545d96467d275bccaf78c890fcac",
+  "base_note": "c0 baseline: main.o undeclared util.h/token.h, parser.o undeclared token.h (3 MISSING); util.o declared legacy.h never read (1 REDUNDANT)",
+  "target_commit": "f443489d753d1e139e239f988a7f1cb1ee88bb56",
+  "target_note": "c1 adds configurable token capacity: parser.c now includes config.h -> new MISSING; then course commit adds Dockerfile.broken for DRAFT replay",
+  "alternative_commit_c2": "e103bcb3726a3fd7253deb0d791ac74fac77cafe",
+  "alternative_note": "c2 restores legacy hook (resolves the REDUNDANT); kept in history as a further real change",
+  "candidate": "data/real-candidate.Dockerfile",
+  "candidate_source": "group-authored fix candidate: digest-pinned base, TUNA apt mirror (CN network), build-essential install, make; follows the course DRAFT replay pattern",
+  "expected_output": "7",
+  "expected_command": "./minicalc '1+2*3'",
+  "header_change_check": "include/config.h TOKEN_CAPACITY 256->2 flips output 7->0 (validates the patched declaration graph really rebuilds)",
+  "faults": {
+    "MISSING": [
+      "main.o include/util.h",
+      "main.o include/token.h",
+      "parser.o include/token.h",
+      "parser.o include/config.h"
+    ],
+    "REDUNDANT": [
+      "util.o include/legacy.h"
+    ]
+  },
+  "profile": "request.profile: 4 object targets, src/+include layout, -std=c11 flags whitelist"
+}
