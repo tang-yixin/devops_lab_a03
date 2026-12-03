@@ -1,0 +1,58 @@
+{
+  "mode": "e11-a",
+  "repo": "/course/data/real-project",
+  "base": "e3a1eda0965e545d96467d275bccaf78c890fcac",
+  "target": "f443489d753d1e139e239f988a7f1cb1ee88bb56",
+  "candidate": "/course/data/real-candidate.Dockerfile",
+  "expected_output": "7",
+  "build_timeout": 600,
+  "profile": {
+    "targets": [
+      [
+        "main.o",
+        "src/main.c"
+      ],
+      [
+        "parser.o",
+        "src/parser.c"
+      ],
+      [
+        "token.o",
+        "src/token.c"
+      ],
+      [
+        "util.o",
+        "src/util.c"
+      ]
+    ],
+    "flags_whitelist": [
+      "-std=c11 -Wall -Wextra -Iinclude -g"
+    ],
+    "key_globs": [
+      "src/*.c",
+      "include/*.h"
+    ],
+    "ignore": [
+      ".git",
+      "*.o",
+      "minicalc",
+      "minicalc.exe"
+    ],
+    "build": [
+      "make",
+      "all"
+    ],
+    "run": [
+      "./minicalc",
+      "1+2*3"
+    ],
+    "expected": "7",
+    "fail_expected": "7",
+    "full_build": "make all",
+    "full_clean": "make clean",
+    "header": "include/config.h",
+    "header_search": "#define TOKEN_CAPACITY 256",
+    "header_repl": "#define TOKEN_CAPACITY 2",
+    "expected_after": "0"
+  }
+}
