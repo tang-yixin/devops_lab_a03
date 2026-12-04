@@ -1,0 +1,2 @@
+实验,数据来源,仓库,base_commit,target_commit,job_id,trace_id,报告路径,补丁路径,结果,备注
+E13-C1-e11-a,H1-jsmn 课程适配副本(交接包 b03-to-a03-e13-inputs.tar.gz;登记见 docs/e13e14/b03-projects-record.md),data/e13-upstream-student/H1-jsmn/repo,66a6dafcc20cea76bf017923d3db725d78407845,948a1d30cd758d32d45a50f788e5a95fb1d89c69,job-3214769334a84323a8b44c15bb8f8e31,trace-03a16869073f466aa3cdb45ab9a5bc44,work/e13-b03-H1-jsmn-01/result.json,无(e11-a 不产生补丁),"SUCCEEDED;added=[['MISSING','helper.o','extra.h']];findings=1×MISSING(helper.o←extra.h);refreshed=main.o+helper.o;artifacts=97",个人份
