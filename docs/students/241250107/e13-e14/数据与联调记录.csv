@@ -1,2 +1,6 @@
 实验,数据来源,仓库,base_commit,target_commit,job_id,trace_id,报告路径,补丁路径,结果
 E13-C1,H3-tiny-aes,upstream-student,dc8099306d70,5640bb69a01e,job-197c57ef58e44f49be939fdf58e05634,trace-9e73361db622408a839b3c271fc9c2a1,work/e13-b03-H3-tiny-aes-01/result.json,,SUCCEEDED
+
+
+E14-固定样例,固定样例,integration-sample,2d8c5a2f...,486a5a1b...,job-4181d2713e3b419c8a50f3ad732bbd7d,trace-1e3ee1567eb6445eb6225d5e7a74f3a0,work/e14-241250107-compose-sample-01/result.json,,SUCCEEDED
+E14-配对项目,H3-tiny-aes,upstream-student,dc8099306d70,5640bb69a01e,job-4181d2713e3b419c8a50f3ad732bbd7d,trace-1e3ee1567eb6445eb6225d5e7a74f3a0,work/e14-241250107-compose-pair-01/result.json,,SUCCEEDED
