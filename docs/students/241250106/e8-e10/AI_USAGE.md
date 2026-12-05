@@ -8,7 +8,7 @@
 
 采纳/拒绝及理由：采纳 ①②③④。拒绝的写法有两种：一是把 `scan()` 的返回值在测试里写成硬编码字典再断言（107 的两个用例是这种风格），它验证的是测试自己写死的常量，无法发现实现回归，我不采用；二是为了让 `refreshed` 看起来"更聪明"去改 `lab.py` 的失效粒度，这会连带改掉 E10 矩阵断言的预期，超出本次范围，也不采用。另外拒绝把 `key` 的整个 JSON 直接与旧值比较来代替字段级断言——那样断言失败时无法指出是文件集合变了还是配置变了。
 
-人工修改：本人确认了 E8/E9 的方向与用例命名（类名带学号 `StudentE8A241250106` / `StudentE9A241250106`）、确认报告里 `校区` 一栏留空待补、确认不修改 `lab.py`、确认只在手册给的 `test_profile.py` 底部粘贴位置追加类。测试里的换行用 `'\n'` 字面量写在 `write_text(...)` 中（不经 shell 转义），与手册示例语义一致。
+人工修改：本人确认了 E8/E9 的方向与用例命名（类名带学号 `StudentE8A241250106` / `StudentE9A241250106`）、确认报告里 `校区` 一栏留空待补（后已补填：鼓楼）、确认不修改 `lab.py`、确认只在手册给的 `test_profile.py` 底部粘贴位置追加类。测试里的换行用 `'\n'` 字面量写在 `write_text(...)` 中（不经 shell 转义），与手册示例语义一致。
 
 实际验证命令/输入/结果：
 - `docker run --rm --network none --user "$(id -u):$(id -g)" -e HOME=/tmp -v "$PWD:/course" -w /course "course-e8e10:241250106" python3 -m unittest discover -s labs/e8e10 -p test_profile.py -v`
@@ -31,7 +31,7 @@
 
 拒绝或修改的写法：（a）拒绝为了让 `include/flags/header` 的比值"好看"而重跑挑选——手册明说比值<1 照实保留，我照抄了 0.99/0.98/0.96 与自主场景的 0.967；（b）拒绝把真实项目的 `expected=7`/`header_change=0` 写死进 `lab.py`——那是把项目特定断言塞进公共实现，改为请求字段；（c）拒绝在 API 联调里用"睡固定秒数再杀容器"——缓存热后任务 6-8 秒就完成，改成**轮询到 RUNNING 立刻 `docker kill`**，实测在任务开始后 1 次轮询就杀到了；（d）拒绝把 E11-B 的 STALE 演示只做一层——多做了一层 `data.commit` 篡改，证明两级校验都在。
 
-人工修改：本人完成 GitHub CLI 设备码授权（两次失效后重来，第三次在 `github.com` 固定 IP 后成功，账号 `DreamInsight24`）；确认 E10 自主场景与两个测试方向的选型；确认报告里 `校区` 一栏仍留空待补；确认不改 `lab.py`/`pipeline.py`；确认 API 端口用 8082、幂等键一律带学号。
+人工修改：本人完成 GitHub CLI 设备码授权（两次失效后重来，第三次在 `github.com` 固定 IP 后成功，账号 `DreamInsight24`）；确认 E10 自主场景与两个测试方向的选型；确认报告里 `校区` 一栏仍留空待补（后已补填：鼓楼）；确认不改 `lab.py`/`pipeline.py`；确认 API 端口用 8082、幂等键一律带学号。
 
 实际验证命令/输入/结果：
 - E10：`lab_python "$OUT"`（`work/e10-A-manual.NDCPmi`）→ 六个 `*_FIVE_REPEATS_PASS` → `DYNAMIC_CROSSCHECK_AND_MATRIX_PASS` → `MATRIX_PASS {'unchanged':5,'body':5,'include':5,'declaration':5,'flags':5,'header':5}` → 性能汇总写入 `matrix/performance-summary.csv`；自主场景 → `SELF_CFLAGS_DMODE_FIVE_REPEATS_PASS`；最终 BuildChecker `status=SUCCEEDED`、`elapsed_ms=282`、findings 只余 RD。
